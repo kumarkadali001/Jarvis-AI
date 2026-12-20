@@ -1,0 +1,38 @@
+name: Build JARVIS APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Create Android project files
+        run: |
+          mkdir -p /tmp/jarvis_scaffold
+          flutter create --platforms=android --project-name jarvis_ai --org com.example /tmp/jarvis_scaffold
+          cp -R /tmp/jarvis_scaffold/android JarvisAppFlutter/android
+
+      - name: Build APK
+        working-directory: JarvisAppFlutter
+        run: |
+          flutter pub get
+          flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: JARVIS-Android-APK
+          path: JarvisAppFlutter/build/app/outputs/flutter-apk/app-release.apk
